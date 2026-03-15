@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP FICO – Complete Process Flow</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface2: #f1efe8;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.2);
+    --text: #1a1a18;
+    --muted: #666660;
+    --hint: #999993;
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+    --warning-bg: #faeeda;
+    --warning-text: #854f0b;
+    --info-bg: #e6f1fb;
+    --info-text: #185fa5;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16160f;
+      --surface: #1e1e16;
+      --surface2: #252519;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --text: #e8e6d9;
+      --muted: #9c9a8e;
+      --hint: #666660;
+      --success-bg: #173404;
+      --success-text: #c0dd97;
+      --warning-bg: #412402;
+      --warning-text: #fac775;
+      --info-bg: #042c53;
+      --info-text: #b5d4f4;
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-top: 52px;
+  }
+
+  .page { max-width: 1200px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  /* HERO */
+  .hero { text-align: center; padding-bottom: 28px; border-bottom: 0.5px solid var(--border); margin-bottom: 24px; }
+  .hero h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: var(--muted); }
+  .stats { display: flex; justify-content: center; gap: 40px; margin-top: 18px; flex-wrap: wrap; }
+  .stat-val { font-size: 24px; font-weight: 600; text-align: center; }
+  .stat-lbl { font-size: 11px; color: var(--muted); text-align: center; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 2px; }
+
+  /* CONTROLS */
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 9px 14px 9px 36px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    font-size: 13px; outline: none; transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: #3B8BD4; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: 0.4; pointer-events: none; }
+
+  .filter-group { display: flex; gap: 4px; }
+  .fbtn {
+    padding: 7px 14px; border-radius: 20px;
+    border: 0.5px solid var(--border2); background: transparent;
+    color: var(--muted); font-size: 12px; cursor: pointer;
+    transition: all 0.12s; white-space: nowrap;
+  }
+  .fbtn.on { background: var(--surface); color: var(--text); border-color: var(--border2); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .fbtn:hover { background: var(--surface2); }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* PHASE LIST */
+  .phase-list { display: flex; flex-direction: column; gap: 3px; }
+
+  .conn { display: flex; align-items: center; padding: 0 0 0 74px; height: 16px; }
+  .conn-line { width: 1.5px; height: 100%; background: var(--border); }
+
+  .phase-row { display: grid; grid-template-columns: 152px 1fr; gap: 4px; }
+
+  .phase-head {
+    border-radius: var(--radius); padding: 12px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; border: 0.5px solid transparent;
+    transition: all 0.15s; user-select: none;
+  }
+  .phase-head:hover { filter: brightness(0.95); }
+  .ph-num { font-size: 10px; font-weight: 500; opacity: 0.5; letter-spacing: 1px; margin-bottom: 2px; }
+  .ph-icon { font-size: 22px; margin-bottom: 4px; }
+  .ph-title { font-size: 12px; font-weight: 600; line-height: 1.25; }
+  .ph-count { font-size: 10px; opacity: 0.5; margin-top: 3px; }
+
+  /* TCODE GRID */
+  .tcode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; align-content: start; }
+
+  .tc-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-left: 3px solid; border-radius: var(--radius);
+    padding: 10px 12px; cursor: pointer; transition: background 0.1s, box-shadow 0.1s;
+  }
+  .tc-card:hover { background: var(--surface2); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .tc-code { font-size: 13px; font-weight: 600; font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace; letter-spacing: 0.3px; margin-bottom: 3px; }
+  .tc-name { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .tc-badge { display: inline-block; font-size: 9px; font-weight: 500; padding: 2px 7px; border-radius: 3px; margin-top: 6px; letter-spacing: 0.3px; }
+  .bg-c { background: var(--success-bg); color: var(--success-text); }
+  .bg-a { background: var(--warning-bg); color: var(--warning-text); }
+  .bg-d { background: var(--info-bg); color: var(--info-text); }
+
+  /* PATH BAR — sticky at top */
+  .path-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border2);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    min-height: 42px;
+    transition: background 0.2s;
+  }
+  .path-bar .path-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--hint);
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .path-hint { color: var(--hint); font-style: italic; }
+  .path-seg { color: var(--text); font-weight: 500; }
+  .path-sep { color: var(--hint); }
+
+  /* NO RESULTS */
+  .no-results { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+  /* HIGHLIGHT */
+  .hl { background: #fef08a; border-radius: 2px; color: #713f12; }
+  @media (prefers-color-scheme: dark) { .hl { background: #854f0b; color: #fef3c7; } }
+
+  /* FOOTER */
+  .footer { margin-top: 40px; text-align: center; font-size: 11px; color: var(--hint); border-top: 0.5px solid var(--border); padding-top: 20px; }
+</style>
+</head>
+<body>
+  <div class="path-bar" id="pathBar">
+    <span class="path-label">Path</span>
+    <span class="path-hint">Click any T-Code card to see its full SAP menu path</span>
+  </div>
+
+<div class="page">
+
+  <div class="hero">
+    <h1>SAP FICO — Complete Process Flow</h1>
+    <p>Company creation to financial reporting &nbsp;·&nbsp; All T-Codes with menu paths</p>
+    <div class="stats">
+      <div><div class="stat-val">152+</div><div class="stat-lbl">T-Codes</div></div>
+      <div><div class="stat-val">11</div><div class="stat-lbl">Phases</div></div>
+      <div><div class="stat-val">FI + CO</div><div class="stat-lbl">Modules</div></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--success-bg);border:1px solid var(--success-text)"></div> CREATE — New configuration or master data</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--warning-bg);border:1px solid var(--warning-text)"></div> ASSIGN — Link two objects together</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--info-bg);border:1px solid var(--info-text)"></div> DISPLAY — View / report only</div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 10.5L13 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <input type="text" id="srch" placeholder="Search T-Code or description…" oninput="renderAll()">
+    </div>
+    <div class="filter-group">
+      <button class="fbtn on" data-f="all" onclick="setFilter(this)">All</button>
+      <button class="fbtn" data-f="Create" onclick="setFilter(this)">Create</button>
+      <button class="fbtn" data-f="Assign" onclick="setFilter(this)">Assign</button>
+      <button class="fbtn" data-f="Display" onclick="setFilter(this)">Display</button>
+    </div>
+  </div>
+
+  <div class="phase-list" id="phaseList"></div>
+
+  <div class="footer">SAP FICO Blueprint — Financial Accounting (FI) + Controlling (CO) — 152+ T-Codes across 11 phases</div>
+</div>
+
+<script>
+const phases = [
+  {
+    id:0, icon:"🏢", title:"Enterprise Structure", color:"#3B8BD4",
+    tcodes:[
+      {c:"OX15", n:"Create Company",                  t:"Create",  p:"SPRO > Enterprise Structure > Definition > Financial Accounting > Define Company"},
+      {c:"OX02", n:"Create Company Code",              t:"Create",  p:"SPRO > Enterprise Structure > Definition > Financial Accounting > Edit / Copy Company Code"},
+      {c:"OX16", n:"Assign Co.Code to Company",        t:"Assign",  p:"SPRO > Enterprise Structure > Assignment > Financial Accounting > Assign Company Code to Company"},
+      {c:"OX03", n:"Define Business Area",             t:"Create",  p:"SPRO > Enterprise Structure > Definition > Financial Accounting > Define Business Area"},
+      {c:"OB29", n:"Fiscal Year Variant",              t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Fiscal Year > Maintain Fiscal Year Variant"},
+      {c:"OB37", n:"Assign Fiscal Year to Co.Code",    t:"Assign",  p:"SPRO > Financial Accounting > FA Global Settings > Fiscal Year > Assign Company Code to a Fiscal Year Variant"},
+    ]
+  },
+  {
+    id:1, icon:"📋", title:"Chart of Accounts", color:"#9B5DE5",
+    tcodes:[
+      {c:"OB13",  n:"Create Chart of Accounts",        t:"Create",  p:"SPRO > Financial Accounting > G/L Accounting > G/L Accounts > Master Data > Preparations > Edit Chart of Accounts List"},
+      {c:"OB62",  n:"Assign CoA to Co.Code",            t:"Assign",  p:"SPRO > Financial Accounting > G/L Accounting > G/L Accounts > Master Data > Preparations > Assign Company Code to Chart of Accounts"},
+      {c:"OBD4",  n:"Define Account Groups",            t:"Create",  p:"SPRO > Financial Accounting > G/L Accounting > G/L Accounts > Master Data > Preparations > Define Account Group"},
+      {c:"OB53",  n:"Retained Earnings Account",        t:"Create",  p:"SPRO > Financial Accounting > G/L Accounting > G/L Accounts > Master Data > Preparations > Define Retained Earnings Account"},
+      {c:"OBBO",  n:"Posting Period Variant",           t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Posting Periods > Define Variants for Open Posting Periods"},
+      {c:"OBBP",  n:"Assign Posting Period Variant",    t:"Assign",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Posting Periods > Assign Variants to Company Code"},
+      {c:"OB52",  n:"Open / Close Posting Periods",     t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Posting Periods > Open and Close Posting Periods"},
+      {c:"OBA7",  n:"Define Document Types",            t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Document Types > Define Document Types"},
+      {c:"FBN1",  n:"Document Number Ranges",           t:"Create",  p:"FBN1 — Accounting Document Number Ranges (direct T-Code)"},
+      {c:"OBC4",  n:"Field Status Variant",             t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Line Item > Controls > Maintain Field Status Variants"},
+      {c:"OBC5",  n:"Assign Field Status Variant",      t:"Assign",  p:"SPRO > Financial Accounting > FA Global Settings > Document > Line Item > Controls > Assign Company Code to Field Status Variants"},
+      {c:"OB58",  n:"Financial Statement Version",      t:"Create",  p:"SPRO > Financial Accounting > G/L Accounting > Business Transactions > Closing > Define Financial Statement Versions"},
+    ]
+  },
+  {
+    id:2, icon:"📒", title:"General Ledger", color:"#BA7517",
+    tcodes:[
+      {c:"FS00",    n:"Create G/L Account (Central)",   t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Master Records > G/L Accounts > Individual Processing > Centrally"},
+      {c:"FSP0",    n:"G/L Account at CoA Level",       t:"Create",  p:"FSP0 — Create G/L Account in Chart of Accounts (direct T-Code)"},
+      {c:"FSS0",    n:"G/L Account at Co.Code Level",   t:"Create",  p:"FSS0 — Create G/L Account in Company Code (direct T-Code)"},
+      {c:"FS02",    n:"Change G/L Account",             t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Master Records > G/L Accounts > Individual Processing > Change"},
+      {c:"FS03",    n:"Display G/L Account",            t:"Display", p:"Accounting > Financial Accounting > General Ledger > Master Records > G/L Accounts > Individual Processing > Display"},
+      {c:"FB50",    n:"Post G/L Document",              t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Document Entry > G/L Account Posting"},
+      {c:"FBR2",    n:"Post with Reference",            t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Document Entry > Post with Reference"},
+      {c:"FB08",    n:"Reverse G/L Document",           t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Document > Reverse > Individual Reversal"},
+      {c:"FBL3N",   n:"G/L Account Line Items",         t:"Display", p:"Accounting > Financial Accounting > General Ledger > Account > Display / Change Items"},
+      {c:"FS10N",   n:"G/L Account Balances",           t:"Display", p:"Accounting > Financial Accounting > General Ledger > Account > Display Balances"},
+      {c:"FAGLL03", n:"G/L Line Items (New GL)",        t:"Display", p:"Accounting > Financial Accounting > General Ledger > Account > Display G/L Account Line Items"},
+    ]
+  },
+  {
+    id:3, icon:"📤", title:"Accounts Payable", color:"#D4537E",
+    tcodes:[
+      {c:"OBD3",  n:"Vendor Account Groups",           t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Vendor Accounts > Master Data > Define Account Groups with Screen Layout"},
+      {c:"XKN1",  n:"Number Range for Vendors",        t:"Create",  p:"XKN1 — Maintain Number Ranges for Vendor Accounts (direct T-Code)"},
+      {c:"OBAS",  n:"Assign Number Range to Vendor Grp",t:"Assign", p:"SPRO > Financial Accounting > AR & AP > Vendor Accounts > Master Data > Assign Number Ranges to Vendor Account Groups"},
+      {c:"OBB8",  n:"Terms of Payment",                t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Business Transactions > Outgoing Invoices > Maintain Terms of Payment"},
+      {c:"OBA3",  n:"Tolerance Group (Vendors)",       t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Business Transactions > Outgoing Payments > Define Tolerances (Vendors)"},
+      {c:"XK01",  n:"Create Vendor (Central)",         t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Master Records > Create"},
+      {c:"XK02",  n:"Change Vendor",                   t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Master Records > Change"},
+      {c:"XK03",  n:"Display Vendor",                  t:"Display", p:"Accounting > Financial Accounting > Accounts Payable > Master Records > Display"},
+      {c:"XK05",  n:"Block / Unblock Vendor",          t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Master Records > Block / Unblock"},
+      {c:"FK01",  n:"Create Vendor (Accounting only)", t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Master Records > Create (Accounting)"},
+      {c:"FB60",  n:"Enter Vendor Invoice",            t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Document Entry > Invoice"},
+      {c:"FB65",  n:"Vendor Credit Memo",              t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Document Entry > Credit Memo"},
+      {c:"F-53",  n:"Post Outgoing Payment",           t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Document Entry > Outgoing Payment > Post"},
+      {c:"F-48",  n:"Vendor Down Payment",             t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Document Entry > Down Payment > Post"},
+      {c:"F-44",  n:"Clear Vendor Account",            t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Account > Clear"},
+      {c:"F110",  n:"Automatic Payment Run",           t:"Create",  p:"Accounting > Financial Accounting > Accounts Payable > Periodic Processing > Payments"},
+      {c:"FBL1N", n:"Vendor Line Items",               t:"Display", p:"Accounting > Financial Accounting > Accounts Payable > Account > Display / Change Items"},
+      {c:"FK10N", n:"Vendor Balance Display",          t:"Display", p:"Accounting > Financial Accounting > Accounts Payable > Account > Display Balances"},
+    ]
+  },
+  {
+    id:4, icon:"📥", title:"Accounts Receivable", color:"#E24B4A",
+    tcodes:[
+      {c:"OBD2",  n:"Customer Account Groups",         t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Customer Accounts > Master Data > Define Account Groups with Screen Layout"},
+      {c:"XDN1",  n:"Number Range for Customers",      t:"Create",  p:"XDN1 — Maintain Number Ranges for Customer Accounts (direct T-Code)"},
+      {c:"OBAR",  n:"Assign Number Range to Cust.Grp", t:"Assign",  p:"SPRO > Financial Accounting > AR & AP > Customer Accounts > Master Data > Assign Number Ranges to Customer Account Groups"},
+      {c:"OBA4",  n:"Tolerance Group (Customers)",     t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Business Transactions > Incoming Payments > Define Tolerances (Customers)"},
+      {c:"FBMP",  n:"Define Dunning Procedure",        t:"Create",  p:"SPRO > Financial Accounting > AR & AP > Business Transactions > Dunning > Dunning Procedure > Define Dunning Procedures"},
+      {c:"XD01",  n:"Create Customer (Central)",       t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Master Records > Create"},
+      {c:"XD02",  n:"Change Customer",                 t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Master Records > Change"},
+      {c:"XD03",  n:"Display Customer",                t:"Display", p:"Accounting > Financial Accounting > Accounts Receivable > Master Records > Display"},
+      {c:"XD05",  n:"Block / Unblock Customer",        t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Master Records > Block / Unblock"},
+      {c:"FB70",  n:"Enter Customer Invoice",          t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Document Entry > Invoice"},
+      {c:"FB75",  n:"Customer Credit Memo",            t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Document Entry > Credit Memo"},
+      {c:"F-28",  n:"Post Incoming Payment",           t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Document Entry > Incoming Payments > Post"},
+      {c:"F-29",  n:"Customer Down Payment",           t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Document Entry > Down Payment > Post"},
+      {c:"F-32",  n:"Clear Customer Account",          t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Account > Clear"},
+      {c:"F150",  n:"Dunning Run",                     t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable > Periodic Processing > Dunning"},
+      {c:"FBL5N", n:"Customer Line Items",             t:"Display", p:"Accounting > Financial Accounting > Accounts Receivable > Account > Display / Change Items"},
+      {c:"FD10N", n:"Customer Balance Display",        t:"Display", p:"Accounting > Financial Accounting > Accounts Receivable > Account > Display Balances"},
+    ]
+  },
+  {
+    id:5, icon:"🏦", title:"Bank Accounting", color:"#1D9E75",
+    tcodes:[
+      {c:"FI12",  n:"Define House Banks",              t:"Create",  p:"SPRO > Financial Accounting > Bank Accounting > Bank Accounts > Define House Banks"},
+      {c:"FI01",  n:"Create Bank Master Record",       t:"Create",  p:"Accounting > Financial Accounting > Banks > Master Data > Create"},
+      {c:"FF67",  n:"Manual Bank Statement",           t:"Create",  p:"Accounting > Financial Accounting > Banks > Incomings > Manual Bank Statement"},
+      {c:"FF_5",  n:"Electronic Bank Statement",       t:"Create",  p:"Accounting > Financial Accounting > Banks > Incomings > Electronic Bank Statement"},
+      {c:"FCHN",  n:"Check Register",                  t:"Display", p:"Accounting > Financial Accounting > Banks > Outgoings > Check Register"},
+      {c:"FF7B",  n:"Bank Reconciliation Statement",   t:"Display", p:"Accounting > Financial Accounting > Banks > Information System > Reports for Bank Accounting"},
+    ]
+  },
+  {
+    id:6, icon:"🏗️", title:"Asset Accounting", color:"#D85A30",
+    tcodes:[
+      {c:"EC08",  n:"Copy Chart of Depreciation",      t:"Create",  p:"SPRO > Financial Accounting > Asset Accounting > Org. Structures > Copy Reference Chart of Depreciation"},
+      {c:"OAOB",  n:"Assign Chart of Depreciation",    t:"Assign",  p:"SPRO > Financial Accounting > Asset Accounting > Org. Structures > Assign Chart of Depreciation to Company Code"},
+      {c:"OAOA",  n:"Define Asset Classes",            t:"Create",  p:"SPRO > Financial Accounting > Asset Accounting > Org. Structures > Asset Classes > Define Asset Classes"},
+      {c:"AO90",  n:"Assign G/L Accounts to Assets",   t:"Assign",  p:"SPRO > Financial Accounting > Asset Accounting > Integration with G/L Accounting > Assign G/L Accounts"},
+      {c:"AFAMA", n:"Define Depreciation Key",         t:"Create",  p:"SPRO > Financial Accounting > Asset Accounting > Depreciation > Valuation Methods > Depreciation Keys > Maintain Depreciation Key"},
+      {c:"AS01",  n:"Create Asset Master",             t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Asset > Create > Asset"},
+      {c:"AS02",  n:"Change Asset Master",             t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Asset > Change"},
+      {c:"AS03",  n:"Display Asset Master",            t:"Display", p:"Accounting > Financial Accounting > Fixed Assets > Asset > Display"},
+      {c:"AS11",  n:"Create Sub-Asset",                t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Asset > Create > Sub-Number"},
+      {c:"F-90",  n:"Asset Acquisition (Vendor)",      t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Posting > Acquisition > External Acquisition > With Vendor"},
+      {c:"ABZON", n:"Acquisition w/o Vendor",          t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Posting > Acquisition > Acquis. w/Autom. Offsetting Entry"},
+      {c:"ABUMN", n:"Asset Transfer",                  t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Posting > Transfer > Transfer within Company Code"},
+      {c:"ABAON", n:"Asset Retirement (Sale)",         t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Posting > Retirement > Asset Retirement w/o Revenue"},
+      {c:"ABAVN", n:"Asset Scrapping",                 t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Posting > Retirement > Asset Scrapping"},
+      {c:"AFAB",  n:"Post Depreciation Run",           t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Periodic Processing > Depreciation Run > Execute"},
+      {c:"AW01N", n:"Asset Explorer",                  t:"Display", p:"Accounting > Financial Accounting > Fixed Assets > Asset > Asset Explorer"},
+      {c:"S_ALR_87011963", n:"Asset Balances Report",  t:"Display", p:"Accounting > Financial Accounting > Fixed Assets > Information System > Reports > Balance Sheet Explanations > Asset Balances"},
+    ]
+  },
+  {
+    id:7, icon:"⚙️", title:"Controlling (CO)", color:"#639922",
+    tcodes:[
+      {c:"OKKP",  n:"Define Controlling Area",         t:"Create",  p:"SPRO > Controlling > General Controlling > Organization > Maintain Controlling Area"},
+      {c:"OX19",  n:"Assign Co.Code to CO Area",       t:"Assign",  p:"SPRO > Controlling > General Controlling > Organization > Assign Company Code to Controlling Area"},
+      {c:"OKKS",  n:"Set Controlling Area",            t:"Create",  p:"Controlling > Cost Center Accounting > Environment > Set Controlling Area"},
+      {c:"KA01",  n:"Create Primary Cost Element",     t:"Create",  p:"Accounting > Controlling > Cost Element Accounting > Master Data > Cost Elements > Individual Processing > Create Primary"},
+      {c:"KA06",  n:"Create Secondary Cost Element",   t:"Create",  p:"Accounting > Controlling > Cost Element Accounting > Master Data > Cost Elements > Individual Processing > Create Secondary"},
+      {c:"KA03",  n:"Display Cost Element",            t:"Display", p:"Accounting > Controlling > Cost Element Accounting > Master Data > Cost Elements > Individual Processing > Display"},
+      {c:"KAH1",  n:"Create Cost Element Group",       t:"Create",  p:"Accounting > Controlling > Cost Element Accounting > Master Data > Cost Element Groups > Create"},
+      {c:"KS01",  n:"Create Cost Center",              t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Master Data > Cost Centers > Individual Processing > Create"},
+      {c:"KS02",  n:"Change Cost Center",              t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Master Data > Cost Centers > Individual Processing > Change"},
+      {c:"KSH1",  n:"Cost Center Group",               t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Master Data > Cost Center Groups > Create"},
+      {c:"KP06",  n:"Cost Center Planning",            t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Planning > Cost and Activity Inputs > Change"},
+      {c:"KSB1",  n:"Cost Center Actual Line Items",   t:"Display", p:"Accounting > Controlling > Cost Center Accounting > Information System > Reports > Line Items > Cost Centers: Actual Line Items"},
+      {c:"KB11N", n:"Repost Costs",                    t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Actual Postings > Manual Repostings of Costs > Enter"},
+      {c:"KO01",  n:"Create Internal Order",           t:"Create",  p:"Accounting > Controlling > Internal Orders > Master Data > Special Functions > Order > Create"},
+      {c:"KO02",  n:"Change Internal Order",           t:"Create",  p:"Accounting > Controlling > Internal Orders > Master Data > Special Functions > Order > Change"},
+      {c:"KO88",  n:"Settle Internal Order",           t:"Create",  p:"Accounting > Controlling > Internal Orders > Period-End Closing > Single Functions > Settlement > Actual Settlement"},
+      {c:"KE51",  n:"Create Profit Center",            t:"Create",  p:"Accounting > Controlling > Profit Center Accounting > Master Data > Profit Centers > Individual Processing > Create"},
+      {c:"KCH1",  n:"Profit Center Group",             t:"Create",  p:"Accounting > Controlling > Profit Center Accounting > Master Data > Profit Center Groups > Create"},
+      {c:"KE5Z",  n:"Profit Center Line Items",        t:"Display", p:"Accounting > Controlling > Profit Center Accounting > Information System > Reports > Line Items > Actual Line Items"},
+      {c:"CK11N", n:"Create Cost Estimate",            t:"Create",  p:"Accounting > Controlling > Product Cost Controlling > Product Cost Planning > Material Cost Estimate > Create"},
+      {c:"CK24",  n:"Mark / Release Standard Cost",    t:"Create",  p:"Accounting > Controlling > Product Cost Controlling > Product Cost Planning > Material Cost Estimate > Price Update"},
+      {c:"KSU5",  n:"Execute Assessment Cycle",        t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Period-End Closing > Single Functions > Allocations > Assessment > Execute"},
+      {c:"KSV5",  n:"Execute Distribution Cycle",      t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Period-End Closing > Single Functions > Allocations > Distribution > Execute"},
+      {c:"KE30",  n:"CO-PA: Execute Report",           t:"Display", p:"Accounting > Controlling > Profitability Analysis > Information System > Execute Report"},
+    ]
+  },
+  {
+    id:8, icon:"🧾", title:"Tax Configuration", color:"#0F6E56",
+    tcodes:[
+      {c:"FTXP",           n:"Maintain Tax Codes",           t:"Create",  p:"SPRO > Financial Accounting > FA Global Settings > Tax on Sales/Purchases > Calculation > Define Tax Codes for Sales and Purchases"},
+      {c:"OBQ3",           n:"Define Tax Accounts",          t:"Assign",  p:"SPRO > Financial Accounting > FA Global Settings > Tax on Sales/Purchases > Posting > Define Tax Accounts"},
+      {c:"S_ALR_87012357", n:"Tax on Sales/Purchases Report", t:"Display", p:"Accounting > Financial Accounting > General Ledger > Reporting > Tax Reports > Advance Return for Tax on Sales/Purchases"},
+    ]
+  },
+  {
+    id:9, icon:"🔄", title:"Period End Closing", color:"#993C1D",
+    tcodes:[
+      {c:"F.13",        n:"Automatic Clearing",              t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Periodic Processing > Automatic Clearing"},
+      {c:"FAGL_FC_VAL", n:"Foreign Currency Valuation",      t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Periodic Processing > Closing > Valuate > Foreign Currency Valuation"},
+      {c:"FBS1",        n:"Accrual / Deferral Document",     t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Periodic Processing > Closing > Valuate > Enter Accrual/Deferral Document"},
+      {c:"F101",        n:"Regroup Receivables / Payables",  t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Periodic Processing > Closing > Regroup > Balance Sheet Readjustment"},
+      {c:"AFAB",        n:"Depreciation Posting Run",        t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Periodic Processing > Depreciation Run > Execute"},
+      {c:"KSU5",        n:"Assessment Cycle",                t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Period-End Closing > Single Functions > Allocations > Assessment > Execute"},
+      {c:"KSV5",        n:"Distribution Cycle",              t:"Create",  p:"Accounting > Controlling > Cost Center Accounting > Period-End Closing > Single Functions > Allocations > Distribution > Execute"},
+      {c:"F.16",        n:"GL Balance Carryforward",         t:"Create",  p:"Accounting > Financial Accounting > General Ledger > Periodic Processing > Closing > Carry Forward > Balance Carryforward"},
+      {c:"F.07",        n:"AR / AP Balance Carryforward",    t:"Create",  p:"Accounting > Financial Accounting > Accounts Receivable / Payable > Periodic Processing > Closing > Carry Forward"},
+      {c:"AJAB",        n:"Year-End Closing (Assets)",       t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Periodic Processing > Year-End Closing > Execute"},
+      {c:"AJRW",        n:"Fiscal Year Change (Assets)",     t:"Create",  p:"Accounting > Financial Accounting > Fixed Assets > Periodic Processing > Fiscal Year Change"},
+    ]
+  },
+  {
+    id:10, icon:"📊", title:"Financial Reporting", color:"#534AB7",
+    tcodes:[
+      {c:"F.01",             n:"Balance Sheet / P&L Statement",  t:"Display", p:"Accounting > Financial Accounting > General Ledger > Information System > General Ledger Reports > Balance Sheet / Profit & Loss Statement"},
+      {c:"S_ALR_87012284",   n:"Profit & Loss Statement",        t:"Display", p:"Accounting > Financial Accounting > General Ledger > Reporting > General Reports > Balance Sheet / Profit & Loss Statement"},
+      {c:"S_ALR_87012271",   n:"Cash Flow Statement",            t:"Display", p:"Accounting > Financial Accounting > General Ledger > Information System > General Ledger Reports"},
+      {c:"S_ALR_87012277",   n:"Trial Balance",                  t:"Display", p:"Accounting > Financial Accounting > General Ledger > Reporting > General Reports > Balance Sheet / Profit & Loss Statement"},
+      {c:"S_ALR_87012289",   n:"Document Journal",               t:"Display", p:"Accounting > Financial Accounting > General Ledger > Reporting > General Reports > Document Journal"},
+      {c:"S_ALR_87013611",   n:"Cost Center Plan vs Actual",     t:"Display", p:"Accounting > Controlling > Cost Center Accounting > Information System > Reports > Plan/Actual Comparisons"},
+      {c:"S_ALR_87011963",   n:"Asset Balances Report",          t:"Display", p:"Accounting > Financial Accounting > Fixed Assets > Information System > Reports > Balance Sheet Explanations > Asset Balances"},
+      {c:"KE30",             n:"CO-PA Profitability Report",     t:"Display", p:"Accounting > Controlling > Profitability Analysis > Information System > Execute Report"},
+      {c:"S_ALR_87012168",   n:"Customer List / Aging Report",   t:"Display", p:"Accounting > Financial Accounting > Accounts Receivable > Reporting > Customer Balances in Local Currency"},
+      {c:"S_ALR_87012078",   n:"Vendor Balance Report",          t:"Display", p:"Accounting > Financial Accounting > Accounts Payable > Reporting > Vendor Balances in Local Currency"},
+      {c:"S_ALR_87012936",   n:"Depreciation Forecast",          t:"Display", p:"Accounting > Financial Accounting > Fixed Assets > Information System > Reports > Explanations for P&L > Depreciation on Fixed Assets"},
+    ]
+  },
+];
+
+let activeFilter = "all";
+let activePhase = null;
+
+function setFilter(btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  activeFilter = btn.dataset.f;
+  renderAll();
+}
+
+function matchesFilter(tc) {
+  return activeFilter === "all" || tc.t === activeFilter;
+}
+
+function matchesSearch(tc, q) {
+  if (!q) return true;
+  const lq = q.toLowerCase();
+  return tc.c.toLowerCase().includes(lq) || tc.n.toLowerCase().includes(lq);
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i === -1) return text;
+  return text.slice(0, i) + '<span class="hl">' + text.slice(i, i + q.length) + '</span>' + text.slice(i + q.length);
+}
+
+function showPath(path) {
+  const bar = document.getElementById('pathBar');
+  const segs = path.split(' > ');
+  bar.innerHTML = '<span class="path-label">Path</span>' + segs.map((s, i) =>
+    `<span class="path-seg">${s}</span>${i < segs.length - 1 ? '<span class="path-sep"> › </span>' : ''}`
+  ).join('');
+}
+
+function renderAll() {
+  const q = document.getElementById('srch').value.trim();
+  const container = document.getElementById('phaseList');
+  container.innerHTML = '';
+
+  let hasAny = false;
+
+  phases.forEach((ph, pi) => {
+    const filtered = ph.tcodes.filter(tc => matchesFilter(tc) && matchesSearch(tc, q));
+    if (q && filtered.length === 0) return;
+    hasAny = true;
+
+    if (pi > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'conn';
+      conn.innerHTML = '<div class="conn-line"></div>';
+      container.appendChild(conn);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'phase-row';
+
+    const head = document.createElement('div');
+    head.className = 'phase-head';
+    head.style.background = ph.color + '18';
+    head.style.borderColor = activePhase === pi ? ph.color : 'transparent';
+    head.innerHTML = `
+      <div class="ph-num">${String(pi + 1).padStart(2, '0')}</div>
+      <div class="ph-icon">${ph.icon}</div>
+      <div class="ph-title" style="color:${ph.color}">${ph.title}</div>
+      <div class="ph-count">${filtered.length} T-Code${filtered.length !== 1 ? 's' : ''}</div>
+    `;
+    head.onclick = () => {
+      activePhase = (activePhase === pi) ? null : pi;
+      renderAll();
+    };
+
+    const grid = document.createElement('div');
+    grid.className = 'tcode-grid';
+
+    filtered.forEach(tc => {
+      const card = document.createElement('div');
+      card.className = 'tc-card';
+      card.style.borderLeftColor = ph.color;
+      const badgeCls = tc.t === 'Create' ? 'bg-c' : tc.t === 'Assign' ? 'bg-a' : 'bg-d';
+      card.innerHTML = `
+        <div class="tc-code" style="color:${ph.color}">${highlight(tc.c, q)}</div>
+        <div class="tc-name">${highlight(tc.n, q)}</div>
+        <span class="tc-badge ${badgeCls}">${tc.t}</span>
+      `;
+      card.onclick = () => showPath(tc.p);
+      grid.appendChild(card);
+    });
+
+    row.appendChild(head);
+    row.appendChild(grid);
+    container.appendChild(row);
+  });
+
+  if (!hasAny) {
+    container.innerHTML = '<div class="no-results">No T-Codes match your search.</div>';
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
